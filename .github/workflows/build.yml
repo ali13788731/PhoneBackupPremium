@@ -1,0 +1,39 @@
+name: Build PREMIUM test APK (no secrets needed)
+
+# Premium test build: every premium feature unlocked + sample data, no Bazaar billing, no keystore,
+# no repository secrets. Installs next to the store app (package ir.mrpc.phonebackuppro.premium).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  premium:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build PREMIUM debug APK
+        run: gradle :app:assemblePremiumDebug --stacktrace
+
+      - name: Upload APK (Actions run page > Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhoneBackup-PREMIUM-test-apk
+          path: app/build/outputs/apk/premium/debug/*.apk
+          if-no-files-found: error
