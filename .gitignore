@@ -1,0 +1,8 @@
+/.netlify/
+/.gradle/
+/.idea/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+**/build/
