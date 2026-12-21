@@ -1,0 +1,15 @@
+# build output
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
+# SIGNING MATERIAL - never commit
+keystore.properties
+*.jks
+*.keystore
+release.jks
