@@ -1,0 +1,43 @@
+name: Extract ZIP and clean up
+
+on:
+  push:
+    paths:
+      - 'PhoneBackupPremium-fixed.zip'
+      - '.github/workflows/extract-and-clean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract ZIP
+        run: |
+          test -f PhoneBackupPremium-fixed.zip
+          unzip -o PhoneBackupPremium-fixed.zip -d .
+
+      - name: Remove ZIP and this workflow
+        run: |
+          rm -f PhoneBackupPremium-fixed.zip
+          rm -f .github/workflows/extract-and-clean.yml
+
+      - name: Commit extracted files and cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 1
+          fi
+          git commit -m "Extract project ZIP and remove temporary files"
+          git push
