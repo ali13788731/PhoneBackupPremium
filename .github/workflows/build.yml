@@ -1,0 +1,48 @@
+name: Build BackupYar (real app)
+
+# The real app (premium locked until bought). Signed release when the 5 secrets exist,
+# otherwise an optimised debug-key build of the same real app for trying it on a phone.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BAZAAR_RSA_KEY: ${{ secrets.BAZAAR_RSA_KEY }}
+        run: |
+          mkdir -p out
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$BAZAAR_RSA_KEY" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+            gradle :app:assembleFreeRelease --stacktrace
+            cp app/build/outputs/apk/free/release/*.apk out/BackupYar-release.apk
+          else
+            echo "::warning::Signing secrets missing: this APK is NOT for Cafe Bazaar"
+            gradle :app:assembleFreeFast --stacktrace
+            cp app/build/outputs/apk/free/fast/*.apk out/BackupYar-unpublishable-test-signed.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BackupYar-apk
+          path: out/*.apk
+          if-no-files-found: error
