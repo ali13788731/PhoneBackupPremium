@@ -1156,7 +1156,7 @@ private fun DataTab(vm: MainViewModel, sec: Section, granted: Boolean, onNeed: (
             SelectAllCard(
                 icon, "همه‌ی $name (${rows.size.fa()})",
                 if (sec == Section.CONTACTS) "" else "${totalHist.fa()} ${histWord(sec)} در تاریخچه‌ی این افراد",
-                allOn, accent, toggleAll
+                allOn, accent, onClick = toggleAll
             )
             if (!vm.plan.canSelect) Text("در پلن رایگان همه‌ی مخاطبین با هم منتقل می‌شوند؛ انتخاب تکی با پریمیوم.", style = Ty.small, color = p.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
         }
